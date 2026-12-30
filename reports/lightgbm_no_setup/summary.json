@@ -1,0 +1,12 @@
+{
+  "false_alarms_per_day_pooled": 9.237,
+  "false_alarms_per_day_median_well": 0.0,
+  "normal_days_tested": 168.7,
+  "thresholds": [
+    1.155,
+    3.491,
+    3.726,
+    7.405,
+    6.38
+  ]
+}

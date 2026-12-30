@@ -1,0 +1,14 @@
+data_dir: data/3W/dataset
+split:
+  n_folds: 5
+events:
+  warning_headline: [2, 8]
+  warning_low_confidence: [1, 5, 7]
+  detection_only: [4, 9]
+  excluded: [3, 6]   # only 2 real wells each
+alerts:
+  consecutive_minutes: 3     # score must stay high this long to raise an alarm
+  realarm_minutes: 60        # an alert that stays on counts as a new alarm each hour
+  false_alarms_per_day: 1.0  # budget used to set the threshold on validation wells
+train:
+  max_rows_per_label: 200    # per instance, so long files don't dominate
