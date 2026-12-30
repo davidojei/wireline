@@ -1,23 +1,22 @@
-Wireline
+# Wireline
 
 ![CI](https://github.com/davidojei/wireline/actions/workflows/ci.yml/badge.svg)
 
-An early-warning research project for oil wells. It reads sensor data, raises a warning when a problem seems to be building up, guesses which problem, and says what it noticed.
+An early-warning research project for oil wells. It reads sensor data, raises a warning when a
+problem seems to be building up, guesses which problem, and says what it noticed.
 
-
-- It is not ready to run real wells: it gives too many false warnings.
-- The name nods to oilfield wireline work. 
-- This project does not process wireline logs.
+**It is not ready to run real wells: it gives too many false warnings.**
+The name nods to oilfield wireline work. **This project does not process wireline logs.**
 
 ![Dashboard replaying a recording](docs/dashboard.png)
 
-Results
+## Results
 
 Tested on 40 real wells. Each well was scored by a model that never trained on it.
 
 | Question | Answer |
 |---|---|
-| False warnings per day of healthy running | 2.8 (target: 1, not met) |
+| False warnings per day of healthy running | 2.8 (target: 1, **not met**) |
 | Safety valve shutting by itself, warned early | 11 of 11 files, median 83 minutes before |
 | Would random warnings do that? | No: about 0.1 to 1.9 of 11 expected by luck |
 | Ice-like blockage (hydrate), warned early | 11 of 12, but luck would give 8 to 12 |
@@ -37,28 +36,29 @@ The model's advantage over the simple rule is fewer false warnings, not more val
 
 "Warned early" counts only files that contain healthy, developing and established periods.
 
+## Where it fails
 
-Where it fails
 - False warnings pile up on a few wells.
 - It often names the wrong problem.
 - Some warnings react to frozen or faulty sensors.
 - An alert already on before a fault starts is counted as a miss.
 
+## How it works
 
-How it works
+```
 sensor readings -> 1-minute summaries (past only) -> logistic regression -> warning + reasons
+```
 
-
-- Split by well: 3 folds train, 1 sets the warning line, 1 tests.
-- Real data only for testing. Simulated and hand-drawn files are used for training only.
-- No future data: tests change later readings and check earlier features do not move.
+- **Split by well:** 3 folds train, 1 sets the warning line, 1 tests.
+- **Real data only for testing.** Simulated and hand-drawn files are used for training only.
+- **No future data:** tests change later readings and check earlier features do not move.
 - LightGBM and per-well scaling were tried and rejected. See [EXPERIMENTS.md](EXPERIMENTS.md).
 
+## Run it
 
-Run it
 Python 3.11 or newer (developed on 3.14) and about 2 GB for the data.
 
-powershell
+```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt -c constraints.txt
@@ -67,20 +67,20 @@ $env:PYTHONPATH="src"
 python -m wireline.reproduce    # train, evaluate, save the model
 pytest
 uvicorn api.main:app --port 8001
+```
 
-
-Dashboard, in a second terminal: cd dashboard, npm ci, npm run dev, then open
+Dashboard: it shows saved model output, so it needs no API. Refresh the recordings with
+`python -m api.export_replays`, then `cd dashboard`, `npm ci`, `npm run dev`, and open
 http://localhost:3000.
 
-Docker (API only, after reproduce):
+Docker (API only, after `reproduce`):
 
-powershell
+```powershell
 docker build -t wireline .
 docker run --rm -p 8001:8001 -v "${PWD}/models:/app/models" -v "${PWD}/data:/app/data" wireline
+```
 
-
-
-Data
+## Data
 
 [Petrobras 3W Dataset 2.0.0](https://github.com/petrobras/3W), data under CC BY 4.0, credit
 Petrobras. See [MODEL_CARD.md](MODEL_CARD.md) for limits.

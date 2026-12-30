@@ -6,8 +6,8 @@ import Icon, { Platform } from "./icons";
 import { PROBLEMS, REPLAYS, plain } from "./words";
 
 async function get(path) {
-  const response = await fetch(`/api${path}`);
-  if (!response.ok) throw new Error(`API error ${response.status}. Is it running on port 8001?`);
+  const response = await fetch(`/replay-data/${path}.json`);
+  if (!response.ok) throw new Error("Could not load this recording.");
   return response.json();
 }
 
@@ -21,12 +21,12 @@ export default function Page() {
   const [search, setSearch] = useState("");
   const [speed, setSpeed] = useState(1);
 
-  useEffect(() => { get("/replays").then(setList).catch((e) => setError(e.message)); }, []);
+  useEffect(() => { get("index").then(setList).catch((e) => setError(e.message)); }, []);
 
   useEffect(() => {
     let current = true;
     setData(null); setNow(0); setPlaying(false); setError("");
-    get(`/replays/${key}`)
+    get(key)
       .then((d) => current && setData(d))
       .catch((e) => current && setError(e.message));
     return () => { current = false; };
@@ -78,7 +78,7 @@ export default function Page() {
 
       <main id="top">
         <header>
-          <h1>{data ? `Watching ${data.well}` : "Oil well early warning"}</h1>
+          <h1>{data ? `Replaying ${data.well}` : "Oil well early warning"}</h1>
           <label className="search">
             <Icon name="search" />
             <input type="search" placeholder="Search recordings" value={search}
