@@ -20,6 +20,7 @@ export default function Page() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [speed, setSpeed] = useState(1);
+  const [menu, setMenu] = useState(false);
 
   useEffect(() => { get("index").then(setList).catch((e) => setError(e.message)); }, []);
 
@@ -63,7 +64,14 @@ export default function Page() {
 
   return (
     <div className="shell">
-      <aside>
+      <div className="topbar">
+        <p className="brand"><Icon name="drop" size={24} />Wireline</p>
+        <button className="burger" aria-label="Menu" aria-expanded={menu} aria-controls="menu"
+          onClick={() => setMenu(!menu)}>
+          <Icon name={menu ? "close" : "menu"} size={24} />
+        </button>
+      </div>
+      <aside id="menu" className={menu ? "open" : ""} onClick={(e) => e.target.closest("a") && setMenu(false)}>
         <p className="brand"><Icon name="drop" size={26} />Wireline</p>
         <a className="here" href="#top"><Icon name="grid" />Dashboard</a>
         <a href="#warnings"><Icon name="bell" />Warnings</a>
@@ -92,6 +100,16 @@ export default function Page() {
             <span className="badge"><Icon name="valve" /></span>
           </div>
         </header>
+
+        <nav className="quick" aria-label="Choose a recording">
+          {shown.map((r) => (
+            <button key={r.id} aria-pressed={r.id === key} onClick={() => setKey(r.id)}>
+              <i style={{ background: r.color }}><Icon name={icons[r.id]} size={16} /></i>
+              <span>{r.name}<small>{r.result}</small></span>
+            </button>
+          ))}
+          {!shown.length && <p className="muted">No recording matches.</p>}
+        </nav>
 
         <div className="grid">
           <div className="col">
@@ -130,7 +148,7 @@ export default function Page() {
                     <tbody>
                       {raised.slice().reverse().map((a) => (
                         <tr key={a.time}>
-                          <td>{a.time.slice(11, 16)}</td>
+                          <td className="when">{a.time.slice(11, 16)}</td>
                           <td><div className="what"><i><Icon name="alert" size={16} /></i>{PROBLEMS[a.event] ?? "Unknown"}</div></td>
                           <td>{a.reasons.map((r) => <div key={r}>{plain(r)}</div>)}</td>
                         </tr>
@@ -155,7 +173,7 @@ export default function Page() {
           </div>
 
           <div className="col">
-            <section className="panel">
+            <section className="panel recordings">
               <h2>Recordings</h2>
               {shown.map((r) => (
                 <button className="rec" key={r.id} aria-pressed={r.id === key} onClick={() => setKey(r.id)}>
